@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>الترك والتأمل</title>
+<style>
+  body {
+    background: radial-gradient(circle at center, #000, #020202, #050505);
+    color: #adff2f;
+    font-family: 'Cairo', sans-serif;
+    text-align: center;
+    padding: 20px;
+    direction: rtl;
+  }
+  h1 {
+    font-size: 2em;
+    color: #76ff7a;
+    text-shadow: 0 0 15px #00ff00;
+  }
+  .choices {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 15px;
+    margin: 20px auto;
+    max-width: 900px;
+  }
+  .choice {
+    border: 2px solid #1aff1a;
+    border-radius: 15px;
+    padding: 15px;
+    background: rgba(0, 30, 0, 0.3);
+    cursor: pointer;
+    transition: all 0.3s ease;
+  }
+  .choice:hover {
+    background: rgba(0, 60, 0, 0.6);
+    box-shadow: 0 0 10px #00ff00;
+  }
+  .selected {
+    background: rgba(10, 255, 10, 0.2);
+    border-color: #ff0000;
+    box-shadow: 0 0 15px red;
+  }
+  button {
+    background: linear-gradient(90deg, #00cc00, #00ff66);
+    border: none;
+    padding: 12px 30px;
+    border-radius: 10px;
+    color: black;
+    font-size: 1.2em;
+    cursor: pointer;
+    transition: 0.3s;
+    margin-top: 20px;
+  }
+  button:hover {
+    background: linear-gradient(90deg, #00ff66, #00cc00);
+    transform: scale(1.05);
+  }
+  .hidden { display: none; }
+  .fade { animation: fadeIn 0.7s ease; }
+  @keyframes fadeIn {
+    from {opacity: 0;} to {opacity: 1;}
+  }
+  .end {
+    font-size: 1.2em;
+    color: #ccffcc;
+    line-height: 1.9;
+    text-shadow: 0 0 10px #39ff14;
+  }
+  #counter {
+    font-size: 1.1em;
+    color: #76ff7a;
+    margin-top: 10px;
+    text-shadow: 0 0 5px #00ff00;
+  }
+</style>
+</head>
+<body>
+
+<h1>✨ المنصب الجديد✨</h1>
+<p id="instruction">اختار الحاجات اللي صعب تتنازل عنها يا ريس 👑</p>
+<p id="counter" class="hidden"></p>
+
+<div class="choices" id="choices"></div>
+
+<button id="startBtn">ابدأ اللعبة</button>
+<button id="nextBtn" class="hidden">التالي</button>
+
+<div id="endMessage" class="hidden end fade"></div>
+
+<script>
+const allChoices = [
+  ["هتقدر تستحمل الخروجات بالحراسة دايمًا", "انت دلوقتي واحد مهم، وخايفين عليك يا ريس! 👮‍♂️🚓"],
+  ["هل هتقدر تتعايش مع عدم وجود خصوصية في الأماكن العامة", "هنصورك هنصورك! 📸 حتى وانت بتشرب قهوتك ☕😅"],
+  ["مفيش تاني اكل من برّه البيت بحرية", "حياتك غالية علينا يا ريس 😤🍗 كله من أكل البيت!"],
+  ["مفيش تاني الكلام بعفوية ومن غير حساب", "الكلمة منك تولّع الدنيا يا فندم 🔥🗣️"],
+  ["التواجد في الشارع أو المواصلات وسط الناس", "قولنا مليون مرة... موكب يا ريس 🚙🚓🚨"],
+  ["الحرية في لبسك وشكلك اليومي", "تخيّل رئيس جمهورية لابس شورت؟ 😆 بدلة دايمًا يا فندم 🤵"],
+  ["الاختفاء لما تكون مضايق أو محتاج وقت لنفسك", "لا يا ريس، في جدول اجتماعات ولقاءات كل يوم 🗓️📞"],
+  ["الوقت مع العيلة بشكل طبيعي", "للأسف... حياتك مشغولة جدًا، حتى معاهم 😔👨‍👩‍👧"],
+  ["الوقت مع الأصدقاء بدون رسميات", "يا ريس هو في وقت؟ 😅 كله مواعيد رسمية دلوقتي! 🕒"],
+  ["السفر من غير تخطيط أو تصريح", "لا يا فندم، لازم تأمين الأول ✈️📋 وباكستان حرّ قوي 😂"],
+  ["استخدام السوشيال ميديا بحرية", "كل بوست لازم يتراجع الأول 😬📱"],
+  ["الضحك والتصرف العفوي قدام الناس", "الناس كلها بتراقبك يا ريس 😅 لازم تكون \"هيبة\" 👑"],
+  ["اتخاذ قرارات شخصية بدون ضغط أو تدخل", "حتى قرار اللبس ممكن يدخل فيه 5 مستشارين 😆🧠"],
+  ["العيش في بيت بسيط بدون حراسة أو بروتوكول", "انت ساكن في قصر يا فندم 🏰 الحراسة برا في كل زاوية 👮‍♂️"],
+  ["مش دايما هتقدر تعبر عن رأيك بصراحة", "مش كل رأي يتقال يا ريس 😅 الدنيا مولعة 🔥"],
+  ["تكوين صداقات جديدة بحرية", "أي صداقة جديدة لازم تتراجع الأول 😂👀"],
+  ["تجربة أماكن جديدة أو عادية زي أي شخص", "مول؟ كافيه؟ لا يا فندم نامن المكان الأول ☕💸"],
+  ["المسؤليه كبيره شويتين مفيش راحة نفسية و هدوء", "هل ممكن تضحي بيها؟ 🥲😌"]
+];
+
+let stage = 0;
+let selected = [];
+let currentChoices = [];
+let limit = 0;
+
+const choicesDiv = document.getElementById("choices");
+const startBtn = document.getElementById("startBtn");
+const nextBtn = document.getElementById("nextBtn");
+const instruction = document.getElementById("instruction");
+const endMessage = document.getElementById("endMessage");
+const counter = document.getElementById("counter");
+
+function renderChoices(choices) {
+  choicesDiv.innerHTML = '';
+  choices.forEach((c, i) => {
+    const div = document.createElement("div");
+    div.classList.add("choice", "fade");
+    div.innerHTML = `<b>${c[0]}</b><br><small>${c[1]}</small>`;
+    div.onclick = () => toggleSelect(div, i);
+    choicesDiv.appendChild(div);
+  });
+}
+
+function toggleSelect(div, index) {
+  const text = currentChoices[index][0];
+  if (div.classList.contains("selected")) {
+    div.classList.remove("selected");
+    selected = selected.filter(t => t !== text);
+  } else {
+    if (selected.length < limit) {
+      div.classList.add("selected");
+      selected.push(text);
+    }
+  }
+  updateCounter();
+}
+
+function updateCounter() {
+  counter.textContent = `اخترت ${selected.length} من ${limit}`;
+}
+
+function startGame() {
+  stage = 1;
+  selected = [];
+  currentChoices = allChoices;
+  limit = 10;
+  renderChoices(currentChoices);
+  startBtn.classList.add("hidden");
+  nextBtn.classList.remove("hidden");
+  instruction.textContent = "اختار 10 حاجات بس صعب تتنازل عنها يا ريس 👑";
+  counter.classList.remove("hidden");
+  updateCounter();
+}
+
+function nextStage() {
+  if (selected.length !== limit) {
+    alert(`اختار ${limit} بالضبط قبل ما تكمل يا ريس!`);
+    return;
+  }
+
+  if (stage === 1) {
+    currentChoices = allChoices.filter(c => selected.includes(c[0]));
+    limit = 5;
+    selected = [];
+    stage = 2;
+    renderChoices(currentChoices);
+    instruction.textContent = "دلوقتي اختار 5 حاجات بس تقدر تستغنى عنها 💭";
+  } else if (stage === 2) {
+    currentChoices = currentChoices.filter(c => selected.includes(c[0]));
+    limit = 2;
+    selected = [];
+    stage = 3;
+    renderChoices(currentChoices);
+    instruction.textContent = "دلوقتي اختار 2 بس تقدر تسيبهم وتكمل الطريق 🎯";
+  } else if (stage === 3) {
+    if (selected.length === 2) endGame();
+  }
+  updateCounter();
+}
+
+function endGame() {
+  choicesDiv.classList.add("hidden");
+  nextBtn.classList.add("hidden");
+  instruction.classList.add("hidden");
+  counter.classList.add("hidden");
+  endMessage.classList.remove("hidden");
+  endMessage.innerHTML = `
+  <h2>✨ النهاية ✨</h2>
+  <p>
+  اللعبة دي كانت مجرد تجربة بسيطة،<br>
+لكن الحقيقة اللي وراها أعمق بكتير من إنها تنتهي مع آخر مرحلة.<br><br>
+لأن زي ما كل منصب كبير ليه ثمن،<br>
+كذلك الحياة الروحية — إنك تكون ابن ملك الملوك — ليها ثمن.<br><br>
+طريق السما عمره ما كان طريق راحة أو رفاهية،<br>
+لكن طريق ضيق، طريق اختيار.<br><br>
+زي ما قال الكتاب:<br>
+"اُدْخُلُوا مِنَ الْبَابِ الضَّيِّقِ، لأَنَّهُ وَاسِعٌ الْبَابُ وَرَحْبٌ الطَّرِيقُ الَّذِي يُؤَدِّي إِلَى الْهَلاَكِ، وَكَثِيرُونَ هُمُ الَّذِينَ يَدْخُلُونَ مِنْهُ!" (متى 7: 13)<br><br>
+نختار إننا نتخلى علشان نقتني اللي ليه قيمة أبدية،<br>
+زي ما قال المسيح:<br>
+"لاَ تَكْنِزُوا لَكُمْ كُنُوزًا عَلَى الأَرْضِ... بَلِ اكْنِزُوا لَكُمْ كُنُوزًا فِي السَّمَاءِ." (متى 6: 19-20)<br><br>
+زي لما نقرر نترك خطيّة كانت مسيطرة علينا،<br>
+أو ندي من وقتنا علشان نقف قدام ربنا في صلاة،<br>
+أو نضحي براحتنا علشان نخدم،<br>
+أو نشارك من فلوسنا بمحبة حقيقية تفرّح قلب محتاج.<br><br>
+لأن في النهاية…<br>
+اللي يعرف يسيب، هو اللي فعلاً يعرف يعني إيه يمتلك. 💫
+  </p>`;
+}
+
+startBtn.onclick = startGame;
+nextBtn.onclick = nextStage;
+</script>
+</body>
+</html>
